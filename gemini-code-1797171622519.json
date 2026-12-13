@@ -1,0 +1,9 @@
+{
+  "name": "QuickTasks PWA",
+  "short_name": "QuickTasks",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "description": "A lightweight offline-capable task manager."
+}

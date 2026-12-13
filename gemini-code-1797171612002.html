@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>QuickTasks PWA</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; display: flex; justify-content: center; padding: 2rem 1rem; }
+    .app { width: 100%; max-width: 440px; background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    h1 { margin: 0 0 1rem; font-size: 1.4rem; }
+    form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button { padding: 0.65rem 1rem; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0; border-bottom: 1px solid #f1f5f9; }
+    li.done span { text-decoration: line-through; color: #94a3b8; }
+    li span { cursor: pointer; flex: 1; }
+    .del { background: transparent; color: #ef4444; padding: 0.25rem 0.5rem; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>QuickTasks</h1>
+    <form id="task-form">
+      <input id="task-input" type="text" placeholder="Add a new task..." required />
+      <button type="submit">Add</button>
+    </form>
+    <ul id="task-list"></ul>
+  </main>
+
+  <script>
+    const form = document.getElementById("task-form");
+    const input = document.getElementById("task-input");
+    const list = document.getElementById("task-list");
+    let tasks = JSON.parse(localStorage.getItem("pwa_tasks") || "[]");
+
+    function saveAndRender() {
+      localStorage.setItem("pwa_tasks", JSON.stringify(tasks));
+      list.innerHTML = "";
+      tasks.forEach((task, i) => {
+        const li = document.createElement("li");
+        if (task.done) li.classList.add("done");
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+        span.onclick = () => { tasks[i].done = !tasks[i].done; saveAndRender(); };
+
+        const btn = document.createElement("button");
+        btn.textContent = "Delete";
+        btn.className = "del";
+        btn.onclick = () => { tasks.splice(i, 1); saveAndRender(); };
+
+        li.append(span, btn);
+        list.appendChild(li);
+      });
+    }
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      input.value = "";
+      saveAndRender();
+    };
+
+    saveAndRender();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+    }
+  </script>
+</body>
+</html>
